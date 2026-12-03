@@ -4,7 +4,7 @@ Tags: pagination, icons, query-loop, block-editor
 Requires at least: 7.1
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.2.2
+Stable tag: 0.2.3
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,6 +16,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 「前の投稿」「次の投稿」ブロックでは、それぞれの設定からアイコンを選択できます。
 「アイコンのみ表示」を有効にすると、文字を読み上げ用に残し、アイコンのクリックやキーボード操作で移動できます。
 アイコンサイズは px・em・rem で指定でき、空欄では文字サイズに連動します。
+カスタムアイコンの上下揃えは、上揃え・中央揃え・下揃えから選べます。初期値は中央揃えです。
 コア・テーマ・プラグインが公式 API で登録したコレクションを利用します。
 リンク生成とページ判定は WordPress コアの処理を維持します。
 
@@ -36,6 +37,10 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 コアのリンク機能と元の標準矢印設定を使用できます。
 
 == Changelog ==
+
+= 0.2.3 =
+* ページ送りと投稿ナビゲーションのカスタムアイコンを標準で上下中央に揃えるよう変更。
+* 「アイコンの上下揃え」設定を追加。エディターと公開画面で上揃え・中央揃え・下揃えを反映。
 
 = 0.2.2 =
 * 「前の投稿」「次の投稿」に「アイコンのみ表示」設定を追加。

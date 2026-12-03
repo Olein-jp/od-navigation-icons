@@ -1,5 +1,5 @@
 import { InspectorControls } from '@wordpress/block-editor';
-import { PanelBody, ToggleControl } from '@wordpress/components';
+import { PanelBody, SelectControl, ToggleControl } from '@wordpress/components';
 import { addFilter } from '@wordpress/hooks';
 import { __ } from '@wordpress/i18n';
 import IconPicker from './IconPicker';
@@ -8,6 +8,11 @@ import IconSizeControl from './IconSizeControl';
 const attributes = {
 	odpiEnabled: { type: 'boolean', default: false },
 	odpiIconSize: { type: 'string', default: '' },
+	odpiIconAlignment: {
+		type: 'string',
+		enum: [ 'top', 'center', 'bottom' ],
+		default: 'center',
+	},
 	odpiPreviousIcon: { type: 'string', default: '' },
 	odpiNextIcon: { type: 'string', default: '' },
 };
@@ -37,6 +42,7 @@ export function extendSettings( settings, name ) {
 				...settings.attributes,
 				odpiEnabled: attributes.odpiEnabled,
 				odpiIconSize: attributes.odpiIconSize,
+				odpiIconAlignment: attributes.odpiIconAlignment,
 				odpiIcon: { type: 'string', default: '' },
 				odpiIconOnly: { type: 'boolean', default: false },
 			},
@@ -187,6 +193,43 @@ addFilter(
 												odpiIconSize: value,
 											} )
 										}
+									/>
+									<SelectControl
+										label={ __(
+											'Icon vertical alignment',
+											'od-navigation-icons'
+										) }
+										value={ values.odpiIconAlignment }
+										options={ [
+											{
+												label: __(
+													'Top',
+													'od-navigation-icons'
+												),
+												value: 'top',
+											},
+											{
+												label: __(
+													'Center',
+													'od-navigation-icons'
+												),
+												value: 'center',
+											},
+											{
+												label: __(
+													'Bottom',
+													'od-navigation-icons'
+												),
+												value: 'bottom',
+											},
+										] }
+										onChange={ ( value ) =>
+											setAttributes( {
+												odpiIconAlignment: value,
+											} )
+										}
+										__next40pxDefaultSize
+										__nextHasNoMarginBottom
 									/>
 								</>
 							) }

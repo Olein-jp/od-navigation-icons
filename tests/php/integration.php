@@ -66,6 +66,10 @@ try {
 	odpi_assert( str_contains( $inherited, 'odpi-icon' ), '親クエリーを継承する場合もアイコンを描画する' );
 	$sized = do_blocks( str_replace( '"odpiEnabled":true', '"odpiIconSize":"32px","odpiEnabled":true', $markup ) );
 	odpi_assert( str_contains( $sized, '--odpi-icon-size:32px' ), 'サイズを親からページ送りへ渡す' );
+	odpi_assert( ! str_contains( $output, 'odpi-icon-align-' ), '既存のページ送りは中央揃えになる' );
+	$aligned = str_replace( '"odpiEnabled":true', '"odpiIconAlignment":"bottom","odpiEnabled":true', $markup );
+	odpi_assert( 1 === substr_count( do_blocks( $aligned ), 'odpi-icon-align-bottom' ), '親の上下揃えが取得できたアイコンのみに適用される' );
+	odpi_assert( ! str_contains( do_blocks( str_replace( '"bottom"', '"invalid"', $aligned ) ), 'odpi-icon-align-' ), '無効な上下揃えは初期値に戻る' );
 	foreach ( array( '32px', '1.5em', '.75rem' ) as $size ) {
 		odpi_assert( str_contains( odpi_get_icon( 'core/plus', $size ), '--odpi-icon-size:' . $size ), '許可した寸法をSVGへ反映する' );
 	}
@@ -76,6 +80,8 @@ try {
 	$post_html = '<div class="wp-block-post-navigation-link"><a href="/next" rel="next">' . $label . '</a><span class="wp-block-post-navigation-link__arrow-next" aria-hidden="true">→</span></div>';
 	$post_attrs = array( 'attrs' => array( 'odpiEnabled' => true, 'odpiIcon' => 'core/plus' ) );
 	odpi_assert( str_contains( odpi_render_post_icon( $post_html, $post_attrs ), $label . '</a><span class="wp-block-post-navigation-link__arrow-next" aria-hidden="true">' . odpi_get_icon( 'core/plus' ) ), 'ラベルの同名クラスを変更せず兄弟の矢印だけを置換する' );
+	$post_attrs['attrs']['odpiIconAlignment'] = 'top';
+	odpi_assert( 1 === substr_count( odpi_render_post_icon( $post_html, $post_attrs ), 'odpi-icon-align-top' ), '投稿ナビゲーションの上下揃えを矢印に適用する' );
 	$outside = '<div class="wp-block-post-navigation-link"></div><span class="wp-block-post-navigation-link__arrow-next">→</span>';
 	odpi_assert( $outside === odpi_render_post_icon( $outside, $post_attrs ), '投稿ナビゲーションの外側を変更しない' );
 	$post_block = WP_Block_Type_Registry::get_instance()->get_registered( 'core/post-navigation-link' );

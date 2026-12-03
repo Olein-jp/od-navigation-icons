@@ -49,15 +49,28 @@ function odpi_icon_size( $size ) {
 }
 
 /**
+ * 中央揃え以外の配置を矢印のラッパーに追加する。
+ *
+ * @param WP_HTML_Tag_Processor $processor 矢印の span を指すプロセッサー.
+ * @param mixed                 $alignment 保存された配置.
+ */
+function odpi_add_arrow_alignment( $processor, $alignment ) {
+	if ( in_array( $alignment, array( 'top', 'bottom' ), true ) ) {
+		$processor->add_class( 'odpi-icon-align-' . $alignment );
+	}
+}
+
+/**
  * HTML APIで確認した標準矢印のテキストトークンだけを置換する。
  *
  * @param string $html コアの出力.
  * @param string $svg 検証済みSVG.
  * @param string $direction previous または next.
  * @param bool   $icon_only ラベルなしの場合の余白を除く.
+ * @param string $alignment アイコンの上下揃え.
  * @return string
  */
-function odpi_replace_arrow( $html, $svg, $direction, $icon_only = false ) {
+function odpi_replace_arrow( $html, $svg, $direction, $icon_only = false, $alignment = 'center' ) {
 	if ( '' === $html || ( '' === $svg && ! $icon_only ) ) {
 		return $html;
 	}
@@ -72,6 +85,9 @@ function odpi_replace_arrow( $html, $svg, $direction, $icon_only = false ) {
 	}
 	if ( $icon_only ) {
 		$p->add_class( 'odpi-no-label' );
+	}
+	if ( '' !== $svg ) {
+		odpi_add_arrow_alignment( $p, $alignment );
 	}
 	if ( ! $p->next_token() || '#text' !== $p->get_token_type() || ! in_array( trim( $p->get_modifiable_text() ), array( '←', '→', '«', '»' ), true ) ) {
 		return $html;
@@ -106,7 +122,8 @@ function odpi_render_icon( $html, $parsed, $block ) {
 	$key       = $previous ? 'odpiPreviousIcon' : 'odpiNextIcon';
 	$svg       = odpi_get_icon( $block->context[ 'od-navigation-icons/' . $key ] ?? '', $block->context['od-navigation-icons/odpiIconSize'] ?? '' );
 	$icon_only = isset( $block->context['showLabel'] ) && ! $block->context['showLabel'];
-	return odpi_replace_arrow( $html, $svg, $previous ? 'previous' : 'next', $icon_only );
+	$alignment = $block->context['od-navigation-icons/odpiIconAlignment'] ?? 'center';
+	return odpi_replace_arrow( $html, $svg, $previous ? 'previous' : 'next', $icon_only, $alignment );
 }
 add_filter( 'render_block_core/query-pagination-previous', 'odpi_render_icon', 10, 3 );
 add_filter( 'render_block_core/query-pagination-next', 'odpi_render_icon', 10, 3 );
@@ -151,8 +168,13 @@ function odpi_render_post_icon( $html, $parsed ) {
 		}
 	}
 	if ( ! $p->next_tag( array( 'tag_closers' => 'visit' ) ) || $p->is_tag_closer() || 'SPAN' !== $p->get_tag() ||
-		! $p->has_class( 'wp-block-post-navigation-link__arrow-' . $direction ) ||
-		! $p->next_token() || '#text' !== $p->get_token_type() ||
+		! $p->has_class( 'wp-block-post-navigation-link__arrow-' . $direction ) ) {
+		return $html;
+	}
+	if ( '' !== $svg ) {
+		odpi_add_arrow_alignment( $p, $attributes['odpiIconAlignment'] ?? 'center' );
+	}
+	if ( ! $p->next_token() || '#text' !== $p->get_token_type() ||
 		! in_array( trim( $p->get_modifiable_text() ), array( '←', '→', '«', '»' ), true ) ) {
 		return $html;
 	}

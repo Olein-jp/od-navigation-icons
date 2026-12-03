@@ -14,19 +14,24 @@
  */
 function odpi_register_attributes( $args, $name ) {
 	$attributes = array(
-		'odpiEnabled'      => array(
+		'odpiEnabled'       => array(
 			'type'    => 'boolean',
 			'default' => false,
 		),
-		'odpiPreviousIcon' => array(
+		'odpiPreviousIcon'  => array(
 			'type'    => 'string',
 			'default' => '',
 		),
-		'odpiIconSize'     => array(
+		'odpiIconSize'      => array(
 			'type'    => 'string',
 			'default' => '',
 		),
-		'odpiNextIcon'     => array(
+		'odpiIconAlignment' => array(
+			'type'    => 'string',
+			'enum'    => array( 'top', 'center', 'bottom' ),
+			'default' => 'center',
+		),
+		'odpiNextIcon'      => array(
 			'type'    => 'string',
 			'default' => '',
 		),
@@ -42,13 +47,14 @@ function odpi_register_attributes( $args, $name ) {
 		$args['attributes'] = array_merge(
 			$args['attributes'] ?? array(),
 			array(
-				'odpiEnabled'  => $attributes['odpiEnabled'],
-				'odpiIconOnly' => array(
+				'odpiEnabled'       => $attributes['odpiEnabled'],
+				'odpiIconOnly'      => array(
 					'type'    => 'boolean',
 					'default' => false,
 				),
-				'odpiIconSize' => $attributes['odpiIconSize'],
-				'odpiIcon'     => array(
+				'odpiIconSize'      => $attributes['odpiIconSize'],
+				'odpiIconAlignment' => $attributes['odpiIconAlignment'],
+				'odpiIcon'          => array(
 					'type'    => 'string',
 					'default' => '',
 				),

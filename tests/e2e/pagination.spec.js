@@ -52,6 +52,18 @@ test( 'アイコンの選択・キーボード操作・保存とエディター�
 		const doc = frame?.contentDocument || document;
 		return doc.querySelector( '.odpi-preview.wp-block-query-pagination-next' )?.style.getPropertyValue( '--odpi-preview' ) || '';
 	} ) ).toContain( 'data:image/svg+xml' );
+	const alignment = page.getByLabel( /^(Icon vertical alignment|アイコンの上下揃え)$/ );
+	const previewAlignment = () => page.evaluate( () => {
+		const doc = document.querySelector( 'iframe[name="editor-canvas"]' )?.contentDocument || document;
+		const arrow = doc.querySelector( '.odpi-preview .wp-block-query-pagination-next-arrow' );
+		return arrow ? getComputedStyle( arrow ).verticalAlign : '';
+	} );
+	await expect( alignment ).toHaveValue( 'center' );
+	await expect.poll( previewAlignment ).toBe( 'middle' );
+	await alignment.selectOption( 'bottom' );
+	await expect.poll( previewAlignment ).toBe( 'bottom' );
+	await alignment.selectOption( 'top' );
+	await expect.poll( previewAlignment ).toBe( 'top' );
 	await page.evaluate( async () => { await wp.data.dispatch( 'core/editor' ).savePost(); } );
 	await page.reload();
 	await expect.poll( () => page.evaluate( () => {
@@ -59,6 +71,7 @@ test( 'アイコンの選択・キーボード操作・保存とエディター�
 		return find( wp.data.select( 'core/block-editor' ).getBlocks() ).find( ( block ) => block.name === 'core/query-pagination' )?.attributes.odpiNextIcon;
 	} ) ).toBe( 'odpi-e2e/test-1199' );
 	await selectPagination( page );
+	await expect( alignment ).toHaveValue( 'top' );
 	await toggle.uncheck();
 	await expect( page.getByRole( 'button', { name: /Choose icon|アイコンを選択/ } ) ).toHaveCount( 0 );
 	await expect.poll( () => page.evaluate( () => {
@@ -77,6 +90,8 @@ test( 'フロントのSVGとEnhanced Paginationの遷移', async ( { page } ) =>
 	await expect( previous.locator( 'svg.odpi-icon' ) ).toHaveCount( 1 );
 	await expect( next.locator( 'svg.odpi-icon' ) ).toHaveCount( 1 );
 	await expect( next.locator( 'svg.odpi-icon' ) ).toHaveCSS( 'width', '36px' );
+	await expect( previous.locator( 'span:has(> svg.odpi-icon)' ) ).toHaveCSS( 'vertical-align', 'top' );
+	await expect( next.locator( 'span:has(> svg.odpi-icon)' ) ).toHaveCSS( 'vertical-align', 'top' );
 	await expect( next ).toHaveAttribute( 'data-wp-on--click', 'core/query::actions.navigate' );
 	await next.click();
 	await expect( page ).toHaveURL( /query-9821-page=3/ );
@@ -147,13 +162,17 @@ test( '日本語と英語のUIを表示できる', async ( { page } ) => {
 	cli( 'eval', "update_option('odpi_e2e_original_locale', get_user_meta(1, 'locale', true));" );
 	try {
 		await login( page );
-		for ( const [ locale, label ] of [ [ 'ja', 'カスタムアイコンを使用' ], [ 'en_US', 'Use custom icons' ] ] ) {
+		for ( const [ locale, label, alignmentLabel ] of [
+			[ 'ja', 'カスタムアイコンを使用', 'アイコンの上下揃え' ],
+			[ 'en_US', 'Use custom icons', 'Icon vertical alignment' ],
+		] ) {
 			cli( 'user', 'meta', 'update', '1', 'locale', locale );
 			await page.goto( `/wp-admin/post.php?post=${ fixture.page }&action=edit` );
 			await expect.poll( () => page.evaluate( () => !! window.wp?.data?.select( 'core/block-editor' )?.getBlocks()?.length ) ).toBe( true );
 			await page.evaluate( () => wp.data.dispatch( 'core/preferences' ).set( 'core/edit-post', 'welcomeGuide', false ) );
 			await selectPagination( page );
 			await expect( page.getByRole( 'checkbox', { name: label, exact: true } ) ).toBeChecked();
+			await expect( page.getByLabel( alignmentLabel, { exact: true } ) ).toBeVisible();
 			await page.screenshot( { path: `test-results/editor-${ locale }.png`, fullPage: true } );
 		}
 	} finally {

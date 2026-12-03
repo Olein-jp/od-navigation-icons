@@ -74,10 +74,14 @@ addFilter(
 					content
 				);
 			const url = `url("data:image/svg+xml,${ encodeURIComponent( content ) }")`;
+			const { odpiIconAlignment: alignment } = values;
+			const alignmentClass = [ 'top', 'bottom' ].includes( alignment )
+				? ` odpi-icon-align-${ alignment }`
+				: '';
 			return (
 				<BlockListBlock
 					{ ...props }
-					className={ `${ className } odpi-preview${ fixedColor ? ' odpi-preview-fixed' : '' }` }
+					className={ `${ className } odpi-preview${ fixedColor ? ' odpi-preview-fixed' : '' }${ alignmentClass }` }
 					wrapperProps={ {
 						...wrapperProps,
 						style: {

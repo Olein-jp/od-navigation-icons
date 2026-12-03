@@ -1,10 +1,17 @@
 /* stylelint-disable selector-class-pattern -- コアの投稿ナビゲーションのクラスを指定する。 */
 .odpi-icon {
+	display: block;
 	width: var(--odpi-icon-size, 1em);
 	height: var(--odpi-icon-size, 1em);
 	fill: currentcolor;
-	flex-shrink: 0;
-	vertical-align: -0.125em;
+}
+
+.odpi-icon-align-top {
+	--odpi-icon-vertical-align: top;
+}
+
+.odpi-icon-align-bottom {
+	--odpi-icon-vertical-align: bottom;
 }
 
 // コアの矢印spanの論理方向の余白をそのまま利用する。
@@ -13,6 +20,7 @@
 .wp-block-post-navigation-link__arrow-previous:has(.odpi-icon),
 .wp-block-post-navigation-link__arrow-next:has(.odpi-icon) {
 	display: inline-block;
+	vertical-align: var(--odpi-icon-vertical-align, middle);
 	transform: none !important;
 }
 
@@ -29,7 +37,7 @@
 	width: var(--odpi-icon-size, 1em);
 	height: var(--odpi-icon-size, 1em);
 	text-indent: -9999px;
-	vertical-align: -0.125em;
+	vertical-align: var(--odpi-icon-vertical-align, middle);
 	overflow: hidden;
 	transform: none !important;
 

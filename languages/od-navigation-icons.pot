@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: OD Navigation Icons 0.2.2\n"
+"Project-Id-Version: OD Navigation Icons 0.2.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/od-navigation-icons\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -173,4 +173,24 @@ msgstr ""
 #: build/index.js:3
 #: src/editor/extend-block.js:170
 msgid "Next page icon"
+msgstr ""
+
+#: build/index.js:3
+#: src/editor/extend-block.js:199
+msgid "Icon vertical alignment"
+msgstr ""
+
+#: build/index.js:3
+#: src/editor/extend-block.js:206
+msgid "Top"
+msgstr ""
+
+#: build/index.js:3
+#: src/editor/extend-block.js:213
+msgid "Center"
+msgstr ""
+
+#: build/index.js:3
+#: src/editor/extend-block.js:220
+msgid "Bottom"
 msgstr ""

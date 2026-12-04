@@ -1,3 +1,4 @@
+import { MediaUpload, MediaUploadCheck } from '@wordpress/block-editor';
 import {
 	Button,
 	Modal,
@@ -8,7 +9,7 @@ import {
 } from '@wordpress/components';
 import { RawHTML, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
-import { filterIcons, iconPath, useResource } from './icons';
+import { filterIcons, iconPath, useIconImage, useResource } from './icons';
 
 const PAGE_SIZE = 48;
 
@@ -225,19 +226,31 @@ function IconLibrary( { value, onChange, onClose } ) {
 	);
 }
 
-export default function IconPicker( { label, value, onChange } ) {
+export default function IconPicker( { label, value, imageId, onChange } ) {
 	const [ open, setOpen ] = useState( false );
-	const icon = useResource( iconPath( value ) );
+	const icon = useResource( imageId ? null : iconPath( value ) );
+	const image = useIconImage( imageId );
+	const hasSelection = !! ( imageId || value );
+	const unavailable = imageId
+		? ! image.loading && ! image.url
+		: value && ! icon.loading && ! icon.data;
 	return (
 		<div className="odpi-picker">
 			<p>{ label }</p>
+			{ image.url && (
+				<span className="odpi-picker-icon">
+					<img src={ image.url } alt="" />
+				</span>
+			) }
 			{ icon.data && (
 				<span className="odpi-picker-icon" aria-hidden="true">
 					<RawHTML>{ icon.data.content }</RawHTML>
 				</span>
 			) }
-			{ value && <p className="odpi-icon-name">{ value }</p> }
-			{ value && ! icon.loading && ! icon.data && (
+			{ ! imageId && value && (
+				<p className="odpi-icon-name">{ value }</p>
+			) }
+			{ unavailable && (
 				<Notice status="warning" isDismissible={ false }>
 					{ __(
 						'This icon is unavailable. The standard arrow will be used; the saved selection is retained.',
@@ -245,18 +258,43 @@ export default function IconPicker( { label, value, onChange } ) {
 					) }
 				</Notice>
 			) }
-			<Button variant="secondary" onClick={ () => setOpen( true ) }>
-				{ __( 'Choose icon', 'od-navigation-icons' ) }
-			</Button>
-			{ value && (
-				<Button variant="tertiary" onClick={ () => onChange( '' ) }>
-					{ __( 'Clear selection', 'od-navigation-icons' ) }
+			<div className="odpi-picker-actions">
+				<Button variant="secondary" onClick={ () => setOpen( true ) }>
+					{ __( 'Choose icon', 'od-navigation-icons' ) }
 				</Button>
-			) }
+				<MediaUploadCheck>
+					<MediaUpload
+						allowedTypes={ [ 'image' ] }
+						value={ imageId || undefined }
+						onSelect={ ( media ) => onChange( '', media.id ) }
+						render={ ( { open: openMedia } ) => (
+							<Button variant="secondary" onClick={ openMedia }>
+								{ imageId
+									? __(
+											'Replace image',
+											'od-navigation-icons'
+										)
+									: __(
+											'Choose image',
+											'od-navigation-icons'
+										) }
+							</Button>
+						) }
+					/>
+				</MediaUploadCheck>
+				{ hasSelection && (
+					<Button
+						variant="tertiary"
+						onClick={ () => onChange( '', 0 ) }
+					>
+						{ __( 'Clear selection', 'od-navigation-icons' ) }
+					</Button>
+				) }
+			</div>
 			{ open && (
 				<IconLibrary
 					value={ value }
-					onChange={ onChange }
+					onChange={ ( name ) => onChange( name, 0 ) }
 					onClose={ () => setOpen( false ) }
 				/>
 			) }

@@ -5,6 +5,7 @@ import { __ } from '@wordpress/i18n';
 import IconPicker from './IconPicker';
 import IconSizeControl from './IconSizeControl';
 
+const imageAttribute = { type: 'integer', default: 0 };
 const attributes = {
 	odpiEnabled: { type: 'boolean', default: false },
 	odpiIconSize: { type: 'string', default: '' },
@@ -15,6 +16,8 @@ const attributes = {
 	},
 	odpiPreviousIcon: { type: 'string', default: '' },
 	odpiNextIcon: { type: 'string', default: '' },
+	odpiPreviousImageId: imageAttribute,
+	odpiNextImageId: imageAttribute,
 };
 export const isLink = ( name ) =>
 	[ 'core/query-pagination-previous', 'core/query-pagination-next' ].includes(
@@ -44,6 +47,7 @@ export function extendSettings( settings, name ) {
 				odpiIconSize: attributes.odpiIconSize,
 				odpiIconAlignment: attributes.odpiIconAlignment,
 				odpiIcon: { type: 'string', default: '' },
+				odpiImageId: imageAttribute,
 				odpiIconOnly: { type: 'boolean', default: false },
 			},
 		};
@@ -150,9 +154,11 @@ addFilter(
 												'od-navigation-icons'
 											) }
 											value={ values.odpiIcon }
-											onChange={ ( value ) =>
+											imageId={ values.odpiImageId }
+											onChange={ ( value, imageId ) =>
 												setAttributes( {
 													odpiIcon: value,
+													odpiImageId: imageId,
 												} )
 											}
 										/>
@@ -166,9 +172,14 @@ addFilter(
 												value={
 													values.odpiPreviousIcon
 												}
-												onChange={ ( value ) =>
+												imageId={
+													values.odpiPreviousImageId
+												}
+												onChange={ ( value, imageId ) =>
 													setAttributes( {
 														odpiPreviousIcon: value,
+														odpiPreviousImageId:
+															imageId,
 													} )
 												}
 											/>
@@ -178,9 +189,14 @@ addFilter(
 													'od-navigation-icons'
 												) }
 												value={ values.odpiNextIcon }
-												onChange={ ( value ) =>
+												imageId={
+													values.odpiNextImageId
+												}
+												onChange={ ( value, imageId ) =>
 													setAttributes( {
 														odpiNextIcon: value,
+														odpiNextImageId:
+															imageId,
 													} )
 												}
 											/>

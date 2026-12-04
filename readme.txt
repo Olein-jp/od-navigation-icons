@@ -4,11 +4,11 @@ Tags: pagination, icons, query-loop, block-editor
 Requires at least: 7.1
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.2.3
+Stable tag: 0.2.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-ページ送りと前後の投稿リンクに、WordPress Icons API の登録済みアイコンとサイズを設定します。
+ページ送りと前後の投稿リンクに、WordPress Icons API の登録済みアイコンやメディアライブラリの画像を設定します。
 
 == Description ==
 
@@ -18,6 +18,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 アイコンサイズは px・em・rem で指定でき、空欄では文字サイズに連動します。
 カスタムアイコンの上下揃えは、上揃え・中央揃え・下揃えから選べます。初期値は中央揃えです。
 コア・テーマ・プラグインが公式 API で登録したコレクションを利用します。
+「画像を選択」から、メディアライブラリの既存画像や新しくアップロードした画像をアイコンとして使えます。
 リンク生成とページ判定は WordPress コアの処理を維持します。
 
 == Installation ==
@@ -37,6 +38,10 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 コアのリンク機能と元の標準矢印設定を使用できます。
 
 == Changelog ==
+
+= 0.2.4 =
+* ページ送りと前後の投稿リンクのアイコンに、メディアライブラリの画像や新しくアップロードした画像を選べるようにしました。
+* 画像にもアイコンサイズと上下揃えを適用します。選択した画像を削除すると標準矢印に戻ります。
 
 = 0.2.3 =
 * ページ送りと投稿ナビゲーションのカスタムアイコンを標準で上下中央に揃えるよう変更。

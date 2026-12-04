@@ -39,6 +39,33 @@ function odpi_get_icon( $name, $size = '' ) {
 }
 
 /**
+ * 添付画像を取得し、リンク内の装飾として描画する。
+ *
+ * @param int    $image_id 添付ファイルID.
+ * @param string $size アイコンの寸法.
+ * @return string
+ */
+function odpi_get_image_icon( $image_id, $size ) {
+	if ( ! is_int( $image_id ) || $image_id < 1 ) {
+		return '';
+	}
+	$image = get_post( $image_id );
+	if ( ! $image || 'attachment' !== $image->post_type || ! in_array( $image->post_status, array( 'inherit', 'publish' ), true ) || ! wp_attachment_is_image( $image_id ) ) {
+		return '';
+	}
+	$url = wp_get_attachment_image_url( $image_id, 'medium' );
+	if ( ! $url ) {
+		return '';
+	}
+	$url  = esc_url( $url );
+	$size = odpi_icon_size( $size );
+	if ( '' === $url ) {
+		return '';
+	}
+	return '<img class="odpi-icon" src="' . $url . '" alt="" aria-hidden="true"' . ( '' === $size ? '' : ' style="--odpi-icon-size:' . esc_attr( $size ) . '"' ) . ' />';
+}
+
+/**
  * 正の数値と許可した単位だけを寸法として受け付ける。
  *
  * @param mixed $size 保存された寸法.
@@ -64,14 +91,14 @@ function odpi_add_arrow_alignment( $processor, $alignment ) {
  * HTML APIで確認した標準矢印のテキストトークンだけを置換する。
  *
  * @param string $html コアの出力.
- * @param string $svg 検証済みSVG.
+ * @param string $icon 検証済みのアイコンHTML.
  * @param string $direction previous または next.
  * @param bool   $icon_only ラベルなしの場合の余白を除く.
  * @param string $alignment アイコンの上下揃え.
  * @return string
  */
-function odpi_replace_arrow( $html, $svg, $direction, $icon_only = false, $alignment = 'center' ) {
-	if ( '' === $html || ( '' === $svg && ! $icon_only ) ) {
+function odpi_replace_arrow( $html, $icon, $direction, $icon_only = false, $alignment = 'center' ) {
+	if ( '' === $html || ( '' === $icon && ! $icon_only ) ) {
 		return $html;
 	}
 	$p = new WP_HTML_Tag_Processor( $html );
@@ -86,7 +113,7 @@ function odpi_replace_arrow( $html, $svg, $direction, $icon_only = false, $align
 	if ( $icon_only ) {
 		$p->add_class( 'odpi-no-label' );
 	}
-	if ( '' !== $svg ) {
+	if ( '' !== $icon ) {
 		odpi_add_arrow_alignment( $p, $alignment );
 	}
 	if ( ! $p->next_token() || '#text' !== $p->get_token_type() || ! in_array( trim( $p->get_modifiable_text() ), array( '←', '→', '«', '»' ), true ) ) {
@@ -97,13 +124,13 @@ function odpi_replace_arrow( $html, $svg, $direction, $icon_only = false, $align
 	while ( str_contains( $html, $marker ) ) {
 		$marker = 'ODPI_ICON_' . wp_unique_id();
 	}
-	if ( '' !== $svg ) {
+	if ( '' !== $icon ) {
 		$p->set_modifiable_text( $marker );
 	}
 	if ( ! $p->next_token() || 'SPAN' !== $p->get_tag() || ! $p->is_tag_closer() ) {
 		return $html;
 	}
-	return '' === $svg ? $p->get_updated_html() : str_replace( $marker, $svg, $p->get_updated_html() );
+	return '' === $icon ? $p->get_updated_html() : str_replace( $marker, $icon, $p->get_updated_html() );
 }
 
 /**
@@ -119,11 +146,13 @@ function odpi_render_icon( $html, $parsed, $block ) {
 		return $html;
 	}
 	$previous  = 'core/query-pagination-previous' === $parsed['blockName'];
-	$key       = $previous ? 'odpiPreviousIcon' : 'odpiNextIcon';
-	$svg       = odpi_get_icon( $block->context[ 'od-navigation-icons/' . $key ] ?? '', $block->context['od-navigation-icons/odpiIconSize'] ?? '' );
+	$prefix    = $previous ? 'od-navigation-icons/odpiPrevious' : 'od-navigation-icons/odpiNext';
+	$image_id  = $block->context[ $prefix . 'ImageId' ] ?? 0;
+	$size      = $block->context['od-navigation-icons/odpiIconSize'] ?? '';
+	$icon      = $image_id ? odpi_get_image_icon( $image_id, $size ) : odpi_get_icon( $block->context[ $prefix . 'Icon' ] ?? '', $size );
 	$icon_only = isset( $block->context['showLabel'] ) && ! $block->context['showLabel'];
 	$alignment = $block->context['od-navigation-icons/odpiIconAlignment'] ?? 'center';
-	return odpi_replace_arrow( $html, $svg, $previous ? 'previous' : 'next', $icon_only, $alignment );
+	return odpi_replace_arrow( $html, $icon, $previous ? 'previous' : 'next', $icon_only, $alignment );
 }
 add_filter( 'render_block_core/query-pagination-previous', 'odpi_render_icon', 10, 3 );
 add_filter( 'render_block_core/query-pagination-next', 'odpi_render_icon', 10, 3 );
@@ -141,8 +170,10 @@ function odpi_render_post_icon( $html, $parsed ) {
 		return $html;
 	}
 	$icon_only = ! empty( $attributes['odpiIconOnly'] );
-	$svg       = odpi_get_icon( $attributes['odpiIcon'] ?? '', $attributes['odpiIconSize'] ?? '' );
-	if ( '' === $svg && ! $icon_only ) {
+	$image_id  = $attributes['odpiImageId'] ?? 0;
+	$size      = $attributes['odpiIconSize'] ?? '';
+	$icon      = $image_id ? odpi_get_image_icon( $image_id, $size ) : odpi_get_icon( $attributes['odpiIcon'] ?? '', $size );
+	if ( '' === $icon && ! $icon_only ) {
 		return $html;
 	}
 	$direction = 'previous' === ( $attributes['type'] ?? 'next' ) ? 'previous' : 'next';
@@ -171,7 +202,7 @@ function odpi_render_post_icon( $html, $parsed ) {
 		! $p->has_class( 'wp-block-post-navigation-link__arrow-' . $direction ) ) {
 		return $html;
 	}
-	if ( '' !== $svg ) {
+	if ( '' !== $icon ) {
 		odpi_add_arrow_alignment( $p, $attributes['odpiIconAlignment'] ?? 'center' );
 	}
 	if ( ! $p->next_token() || '#text' !== $p->get_token_type() ||
@@ -191,7 +222,7 @@ function odpi_render_post_icon( $html, $parsed ) {
 	if ( $icon_only ) {
 		$output = odpi_post_icon_only( $output, $marker, $direction );
 	}
-	return str_replace( $marker, '' !== $svg ? $svg : esc_html( $arrow ), $output );
+	return str_replace( $marker, '' !== $icon ? $icon : esc_html( $arrow ), $output );
 }
 add_filter( 'render_block_core/post-navigation-link', 'odpi_render_post_icon', 10, 2 );
 

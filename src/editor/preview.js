@@ -2,7 +2,7 @@ import { store as blockEditorStore } from '@wordpress/block-editor';
 import { useSelect } from '@wordpress/data';
 import { addFilter } from '@wordpress/hooks';
 import { __ } from '@wordpress/i18n';
-import { iconPath, previewSvg, useResource } from './icons';
+import { iconPath, previewSvg, useIconImage, useResource } from './icons';
 import { isLink } from './extend-block';
 import { iconSize } from './size';
 
@@ -34,18 +34,20 @@ addFilter(
 				},
 				[ props.clientId, props.name ]
 			);
-			const key =
+			const isPost = props.name === 'core/post-navigation-link';
+			const direction =
 				props.name === 'core/query-pagination-previous'
-					? 'odpiPreviousIcon'
-					: 'odpiNextIcon';
-			const name = values?.odpiEnabled
-				? values[
-						props.name === 'core/post-navigation-link'
-							? 'odpiIcon'
-							: key
-					]
-				: '';
-			const icon = useResource( iconPath( name ) );
+					? 'Previous'
+					: 'Next';
+			const name =
+				values?.[ isPost ? 'odpiIcon' : `odpi${ direction }Icon` ];
+			const imageId = values?.odpiEnabled
+				? values[ isPost ? 'odpiImageId' : `odpi${ direction }ImageId` ]
+				: 0;
+			const image = useIconImage( imageId );
+			const icon = useResource(
+				values?.odpiEnabled && ! imageId ? iconPath( name ) : null
+			);
 			const wrapperProps = { ...props.wrapperProps };
 			const className = `${ props.className || '' }${ props.name === 'core/post-navigation-link' && values?.odpiEnabled && values.odpiIconOnly ? ' odpi-post-icon-only' : '' }`;
 			if (
@@ -59,7 +61,10 @@ addFilter(
 						? __( 'Previous Page' )
 						: __( 'Next Page' ) );
 			}
-			if ( ! icon.data?.content ) {
+			const content = icon.data?.content
+				? previewSvg( icon.data.content )
+				: '';
+			if ( ! image.url && ! content ) {
 				return (
 					<BlockListBlock
 						{ ...props }
@@ -68,12 +73,14 @@ addFilter(
 					/>
 				);
 			}
-			const content = previewSvg( icon.data.content );
 			const fixedColor =
+				!! image.url ||
 				/(?:fill|stroke)=["'](?!none|currentColor)[^"']+["']/i.test(
 					content
 				);
-			const url = `url("data:image/svg+xml,${ encodeURIComponent( content ) }")`;
+			const url =
+				image.url ||
+				`data:image/svg+xml,${ encodeURIComponent( content ) }`;
 			const { odpiIconAlignment: alignment } = values;
 			const alignmentClass = [ 'top', 'bottom' ].includes( alignment )
 				? ` odpi-icon-align-${ alignment }`
@@ -86,7 +93,7 @@ addFilter(
 						...wrapperProps,
 						style: {
 							...props.wrapperProps?.style,
-							'--odpi-preview': url,
+							'--odpi-preview': `url(${ JSON.stringify( url ) })`,
 							'--odpi-icon-size':
 								iconSize( values.odpiIconSize ) || undefined,
 						},

@@ -112,10 +112,15 @@
 	padding: 24px;
 }
 
-.odpi-picker-icon svg {
+.odpi-picker-icon svg,
+.odpi-picker-icon img {
 	width: 24px;
 	height: 24px;
 	fill: currentcolor;
+}
+
+.odpi-picker-icon img {
+	object-fit: contain;
 }
 
 .odpi-icon-name {
@@ -133,4 +138,10 @@
 
 .odpi-picker {
 	margin-block: 16px;
+}
+
+.odpi-picker-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
 }

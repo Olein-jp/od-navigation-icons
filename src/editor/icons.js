@@ -40,6 +40,20 @@ export function iconPath( name ) {
 		: null;
 }
 
+export function useIconImage( imageId ) {
+	const image = useResource(
+		imageId
+			? `/wp/v2/media/${ imageId }?_fields=media_type,media_details,source_url`
+			: null
+	);
+	const url =
+		image.data?.media_type === 'image'
+			? image.data.media_details?.sizes?.medium?.source_url ||
+				image.data.source_url
+			: '';
+	return { url, loading: image.loading };
+}
+
 export function filterIcons( icons, search ) {
 	const needle = search.trim().toLocaleLowerCase();
 	return icons.filter( ( icon ) =>

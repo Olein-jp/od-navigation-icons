@@ -13,28 +13,34 @@
  * @return array
  */
 function odpi_register_attributes( $args, $name ) {
+	$image_id   = array(
+		'type'    => 'integer',
+		'default' => 0,
+	);
 	$attributes = array(
-		'odpiEnabled'       => array(
+		'odpiEnabled'         => array(
 			'type'    => 'boolean',
 			'default' => false,
 		),
-		'odpiPreviousIcon'  => array(
+		'odpiPreviousIcon'    => array(
 			'type'    => 'string',
 			'default' => '',
 		),
-		'odpiIconSize'      => array(
+		'odpiIconSize'        => array(
 			'type'    => 'string',
 			'default' => '',
 		),
-		'odpiIconAlignment' => array(
+		'odpiIconAlignment'   => array(
 			'type'    => 'string',
 			'enum'    => array( 'top', 'center', 'bottom' ),
 			'default' => 'center',
 		),
-		'odpiNextIcon'      => array(
+		'odpiNextIcon'        => array(
 			'type'    => 'string',
 			'default' => '',
 		),
+		'odpiPreviousImageId' => $image_id,
+		'odpiNextImageId'     => $image_id,
 	);
 	$context    = array();
 	foreach ( $attributes as $key => $schema ) {
@@ -54,6 +60,7 @@ function odpi_register_attributes( $args, $name ) {
 				),
 				'odpiIconSize'      => $attributes['odpiIconSize'],
 				'odpiIconAlignment' => $attributes['odpiIconAlignment'],
+				'odpiImageId'       => $image_id,
 				'odpiIcon'          => array(
 					'type'    => 'string',
 					'default' => '',

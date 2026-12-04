@@ -20,6 +20,7 @@ $odpi_original_get = $_GET;
 $odpi_original_query = $GLOBALS['wp_query'];
 $odpi_original_post = $GLOBALS['post'] ?? null;
 $odpi_term = 0;
+$odpi_image_id = 0;
 $odpi_original_paged = $GLOBALS['paged'] ?? null;
 try {
 	odpi_assert( function_exists( 'wp_get_icon' ), 'Icons APIが存在する' );
@@ -82,6 +83,17 @@ try {
 	odpi_assert( str_contains( odpi_render_post_icon( $post_html, $post_attrs ), $label . '</a><span class="wp-block-post-navigation-link__arrow-next" aria-hidden="true">' . odpi_get_icon( 'core/plus' ) ), 'ラベルの同名クラスを変更せず兄弟の矢印だけを置換する' );
 	$post_attrs['attrs']['odpiIconAlignment'] = 'top';
 	odpi_assert( 1 === substr_count( odpi_render_post_icon( $post_html, $post_attrs ), 'odpi-icon-align-top' ), '投稿ナビゲーションの上下揃えを矢印に適用する' );
+	$odpi_image_id = wp_insert_attachment( array( 'post_title' => 'ODPI image test', 'post_mime_type' => 'image/png', 'post_status' => 'inherit' ), 'odpi-test-' . wp_generate_uuid4() . '.png' );
+	odpi_assert( $odpi_image_id > 0, '画像の添付ファイルを登録できる' );
+	$image_attrs = array( 'attrs' => array( 'odpiEnabled' => true, 'odpiIconOnly' => true, 'odpiImageId' => $odpi_image_id, 'odpiIconSize' => '2rem' ) );
+	$image_html  = odpi_render_post_icon( $post_html, $image_attrs );
+	$image_link  = new WP_HTML_Tag_Processor( $image_html );
+	odpi_assert( $image_link->next_tag( 'A' ) && $image_link->has_class( 'odpi-post-icon-only' ) && $image_link->next_tag() && $image_link->get_tag() === 'SPAN' && $image_link->next_tag() && $image_link->get_tag() === 'IMG', 'アイコンのみの投稿リンク内に画像を描画する' );
+	odpi_assert( '' === $image_link->get_attribute( 'alt' ) && '--odpi-icon-size:2rem' === $image_link->get_attribute( 'style' ), '画像を装飾として描画し、アイコンサイズを適用する' );
+	wp_delete_attachment( $odpi_image_id, true );
+	$odpi_image_id = 0;
+	$missing_image = odpi_render_post_icon( $post_html, $image_attrs );
+	odpi_assert( ! str_contains( $missing_image, '<img' ) && str_contains( $missing_image, 'aria-hidden="true">→' ), '削除済み画像は標準矢印に戻る' );
 	$outside = '<div class="wp-block-post-navigation-link"></div><span class="wp-block-post-navigation-link__arrow-next">→</span>';
 	odpi_assert( $outside === odpi_render_post_icon( $outside, $post_attrs ), '投稿ナビゲーションの外側を変更しない' );
 	$post_block = WP_Block_Type_Registry::get_instance()->get_registered( 'core/post-navigation-link' );
@@ -147,6 +159,9 @@ try {
 	}
 	if ( $odpi_term ) {
 		wp_delete_term( $odpi_term, 'category' );
+	}
+	if ( $odpi_image_id ) {
+		wp_delete_attachment( $odpi_image_id, true );
 	}
 	foreach ( $odpi_ids as $id ) {
 		wp_delete_post( $id, true );

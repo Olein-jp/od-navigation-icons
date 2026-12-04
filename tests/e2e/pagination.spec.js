@@ -83,6 +83,62 @@ test( 'アイコンの選択・キーボード操作・保存とエディター�
 	expect( errors ).toEqual( [] );
 } );
 
+test( '画像のアップロード・ライブラリからの選択・保存', async ( { page } ) => {
+	const name = `odpi-image-${ Date.now() }`;
+	const pageId = Number( cli( 'eval', `echo wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => '${ name }', 'post_content' => get_post( ${ fixture.page } )->post_content ) );` ).trim() );
+	expect( pageId ).toBeGreaterThan( 0 );
+	try {
+		await login( page );
+		await page.goto( `/wp-admin/post.php?post=${ pageId }&action=edit` );
+		await expect.poll( () => page.evaluate( () => !! window.wp?.data?.select( 'core/block-editor' )?.getBlocks()?.length ) ).toBe( true );
+		await page.evaluate( () => wp.data.dispatch( 'core/preferences' ).set( 'core/edit-post', 'welcomeGuide', false ) );
+		await selectPagination( page );
+
+		await page.getByLabel( /^(Icon size|アイコンサイズ)$/ ).fill( '30' );
+		const pickers = page.locator( '.odpi-picker' );
+		const chooseImage = /^(Choose image|画像を選択)$/;
+		const modal = page.locator( '.media-modal' );
+		const confirm = modal.locator( '.media-button-select' );
+		await pickers.first().getByRole( 'button', { name: chooseImage } ).click();
+		await modal.getByRole( 'tab', { name: /Upload files|ファイルをアップロード/i } ).click();
+		const upload = page.waitForEvent( 'filechooser' );
+		await modal.locator( '.uploader-inline .browser' ).click();
+		await ( await upload ).setFiles( {
+			name: `${ name }.png`,
+			mimeType: 'image/png',
+			buffer: Buffer.from( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=', 'base64' ),
+		} );
+		await expect( confirm ).toBeEnabled();
+		await confirm.click();
+		await expect( pickers.first().locator( 'img' ) ).toHaveAttribute( 'src', new RegExp( name ) );
+
+		await pickers.last().getByRole( 'button', { name: chooseImage } ).click();
+		await modal.getByRole( 'tab', { name: /Media library|メディアライブラリ/i } ).click();
+		await modal.locator( '.attachment' ).filter( { has: page.locator( `img[src*="${ name }"]` ) } ).click();
+		await confirm.click();
+		await expect( pickers.last().locator( 'img' ) ).toBeVisible();
+		await expect.poll( () => page.evaluate( () => {
+			const doc = document.querySelector( 'iframe[name="editor-canvas"]' )?.contentDocument || document;
+			return doc.querySelectorAll( '.odpi-preview-fixed' ).length;
+		} ) ).toBe( 2 );
+
+		await page.evaluate( async () => { await wp.data.dispatch( 'core/editor' ).savePost(); } );
+		await page.reload();
+		await expect.poll( () => page.evaluate( () => !! window.wp?.data?.select( 'core/block-editor' )?.getBlocks()?.length ) ).toBe( true );
+		await selectPagination( page );
+		await expect( pickers.getByRole( 'button', { name: /Replace image|画像を差し替え/ } ) ).toHaveCount( 2 );
+
+		await page.goto( `/?page_id=${ pageId }&query-9821-page=2` );
+		const images = page.locator( 'a:is(.wp-block-query-pagination-previous, .wp-block-query-pagination-next) img.odpi-icon' );
+		await expect( images ).toHaveCount( 2 );
+		await expect( images.first() ).toHaveAttribute( 'alt', '' );
+		await expect( images.last() ).toHaveAttribute( 'src', new RegExp( name ) );
+		await expect( images.last() ).toHaveCSS( 'width', '30px' );
+	} finally {
+		cli( 'eval', `$image = get_page_by_path( '${ name }', OBJECT, 'attachment' ); if ( $image ) { wp_delete_attachment( $image->ID, true ); } wp_delete_post( ${ pageId }, true );` );
+	}
+} );
+
 test( 'フロントのSVGとEnhanced Paginationの遷移', async ( { page } ) => {
 	await page.goto( `/?page_id=${ fixture.page }&query-9821-page=2` );
 	const previous = page.locator( 'a.wp-block-query-pagination-previous' );
@@ -126,6 +182,11 @@ test( 'サイトエディターでテンプレートを保存・再編集でき�
 	await selectPagination( page );
 	const toggle = page.getByRole( 'checkbox', { name: /Use custom icons|カスタムアイコンを使用/ } );
 	await expect( toggle ).toBeChecked();
+	await page.getByRole( 'button', { name: /^(Choose image|画像を選択)$/ } ).first().click();
+	const media = page.locator( '.media-modal' );
+	await expect( media ).toBeVisible();
+	await media.locator( '.media-modal-close' ).click();
+	await expect( media ).toBeHidden();
 	await page.evaluate( () => {
 		const editor = wp.data.select( 'core/block-editor' );
 		wp.data.dispatch( 'core/block-editor' ).updateBlockAttributes( editor.getSelectedBlockClientId(), { odpiNextIcon: 'core/plus', showLabel: false } );
@@ -162,9 +223,9 @@ test( '日本語と英語のUIを表示できる', async ( { page } ) => {
 	cli( 'eval', "update_option('odpi_e2e_original_locale', get_user_meta(1, 'locale', true));" );
 	try {
 		await login( page );
-		for ( const [ locale, label, alignmentLabel ] of [
-			[ 'ja', 'カスタムアイコンを使用', 'アイコンの上下揃え' ],
-			[ 'en_US', 'Use custom icons', 'Icon vertical alignment' ],
+		for ( const [ locale, label, alignmentLabel, imageLabel ] of [
+			[ 'ja', 'カスタムアイコンを使用', 'アイコンの上下揃え', '画像を選択' ],
+			[ 'en_US', 'Use custom icons', 'Icon vertical alignment', 'Choose image' ],
 		] ) {
 			cli( 'user', 'meta', 'update', '1', 'locale', locale );
 			await page.goto( `/wp-admin/post.php?post=${ fixture.page }&action=edit` );
@@ -173,6 +234,7 @@ test( '日本語と英語のUIを表示できる', async ( { page } ) => {
 			await selectPagination( page );
 			await expect( page.getByRole( 'checkbox', { name: label, exact: true } ) ).toBeChecked();
 			await expect( page.getByLabel( alignmentLabel, { exact: true } ) ).toBeVisible();
+			await expect( page.getByRole( 'button', { name: imageLabel, exact: true } ) ).toHaveCount( 2 );
 			await page.screenshot( { path: `test-results/editor-${ locale }.png`, fullPage: true } );
 		}
 	} finally {

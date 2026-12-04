@@ -6,6 +6,10 @@
 	fill: currentcolor;
 }
 
+img.odpi-icon {
+	object-fit: contain;
+}
+
 .odpi-icon-align-top {
 	--odpi-icon-vertical-align: top;
 }

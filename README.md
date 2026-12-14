@@ -46,7 +46,7 @@ npm run check
 npm run test:php
 ```
 
-`wp-env` が起動時に表示するURLを使用してください。自動ポート割当が有効で、今回の検証環境は `http://localhost:8890` でした。
+`wp-env` は WordPress 7.2 を使用します。自動ポート割当が有効なため、起動時に表示する URL を使用してください。
 
 ブラウザテストは専用ページ・テンプレート・投稿と1200件の外部アイコンを一時作成します。ローカル開発環境で実行し、最後に必ずcleanupを実行してください。テストは対象プラグインの停止・再有効化も行います。
 
@@ -74,7 +74,7 @@ npm run env:cli -- i18n make-json wp-content/plugins/od-navigation-icons/languag
 
 ```sh
 npm run build
-npm run release:build -- --version 0.2.4
+npm run release:build -- --version 0.2.5
 ```
 
 出力は `dist/od-navigation-icons.zip`。PHP、ビルド成果物、翻訳、既存の `inc2734/wp-github-plugin-updater` を含み、開発ツール・テスト・ローカル設定は含めません。

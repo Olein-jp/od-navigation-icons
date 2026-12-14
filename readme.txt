@@ -2,9 +2,9 @@
 Contributors: olein
 Tags: pagination, icons, query-loop, block-editor
 Requires at least: 7.1
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.2.4
+Stable tag: 0.2.5
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -38,6 +38,9 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 コアのリンク機能と元の標準矢印設定を使用できます。
 
 == Changelog ==
+
+= 0.2.5 =
+* WordPress 7.2 でページ送りと前後の投稿リンクのアイコン設定・表示を確認しました。
 
 = 0.2.4 =
 * ページ送りと前後の投稿リンクのアイコンに、メディアライブラリの画像や新しくアップロードした画像を選べるようにしました。
